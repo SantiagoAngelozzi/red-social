@@ -37,6 +37,14 @@ export class UsuariosService {
     return this.usuarioModel.find().select('-password').sort({ createdAt: -1 });
   }
 
+  async verPerfil(id: string) {
+    const usuario = await this.usuarioModel.findById(id).select('-password');
+    if (!usuario || !usuario.activo) {
+      throw new NotFoundException('El usuario no existe');
+    }
+    return usuario;
+  }
+
   async registrar(datos: RegistroDto, imagen?: Express.Multer.File, perfil: PerfilUsuario = 'usuario') {
     const nacimiento = this.validarNacimiento(datos.fechaNacimiento);
 

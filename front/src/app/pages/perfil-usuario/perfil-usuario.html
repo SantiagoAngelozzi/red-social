@@ -1,0 +1,106 @@
+<div class="perfil">
+  @if (aviso()) {
+    <div class="aviso aviso-ok" role="status">{{ aviso() }}</div>
+  }
+
+  @if (usuario(); as usuario) {
+    <section class="tarjeta-perfil">
+      <div class="foto">
+        @if (usuario.imagenPerfil) {
+          <img appImagenRespaldo [src]="usuario.imagenPerfil" [alt]="'Foto de ' + usuario.nombreUsuario" />
+        } @else {
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="8" r="4" />
+            <path d="M4 21c1.5-4.5 4.5-7 8-7s6.5 2.5 8 7" />
+          </svg>
+        }
+      </div>
+
+      <div class="identidad">
+        <h1 class="nombre">{{ usuario.nombre }} {{ usuario.apellido }}</h1>
+        <p class="usuario">&#64;{{ usuario.nombreUsuario }}</p>
+        <span class="etiqueta-perfil" [class.admin]="usuario.perfil === 'administrador'">
+          {{ usuario.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}
+        </span>
+      </div>
+
+      <p class="descripcion">
+        {{ usuario.descripcion || 'Este usuario todavía no escribió una descripción.' }}
+      </p>
+
+      <dl class="datos">
+        <div class="dato">
+          <dt>Correo</dt>
+          <dd>{{ usuario.correo }}</dd>
+        </div>
+        <div class="dato">
+          <dt>Fecha de nacimiento</dt>
+          <dd>{{ usuario.fechaNacimiento | date: 'dd/MM/yyyy' : 'UTC' }} ({{ usuario.fechaNacimiento | edad }})</dd>
+        </div>
+        @if (usuario.createdAt) {
+          <div class="dato">
+            <dt>En Rocket Social desde</dt>
+            <dd>{{ usuario.createdAt | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+        }
+        <div class="dato">
+          <dt>Publicaciones</dt>
+          <dd>{{ totalPublicaciones() }}</dd>
+        </div>
+      </dl>
+    </section>
+
+    <section class="seccion">
+      <h2 class="seccion-titulo">Últimas publicaciones de &#64;{{ usuario.nombreUsuario }}</h2>
+
+      @if (error()) {
+        <div class="aviso aviso-error" role="alert">{{ error() }}</div>
+      }
+
+      @if (cargando()) {
+        <p class="estado">Cargando publicaciones...</p>
+      } @else {
+        <div class="lista">
+          @for (publicacion of ultimas(); track publicacion._id) {
+            <app-publicacion-card
+              [publicacion]="publicacion"
+              [usuarioId]="sesion.usuario()?._id ?? null"
+              [ocupado]="procesando() === publicacion._id"
+              [esAdmin]="esAdmin()"
+              (tocarMeGusta)="alternarMeGusta(publicacion)"
+              (tocarEliminar)="pedirEliminar(publicacion)"
+            />
+          } @empty {
+            <div class="vacio">
+              <h3>Todavía no publicó nada</h3>
+              <p>Cuando &#64;{{ usuario.nombreUsuario }} publique algo, lo vas a ver acá.</p>
+            </div>
+          }
+        </div>
+      }
+    </section>
+  } @else if (cargando()) {
+    <p class="estado">Cargando perfil...</p>
+  } @else {
+    <div class="vacio">
+      <h2>No encontramos este usuario</h2>
+      <p>{{ error() }}</p>
+      <a routerLink="/publicaciones" class="btn btn-chico"><span>Ir a publicaciones</span></a>
+    </div>
+  }
+</div>
+
+<app-modal [abierto]="aEliminar() !== null" titulo="¿Eliminar publicación?" [tipo]="'peligro'" (cerrar)="cancelarEliminar()">
+  <p>Se va a eliminar "{{ aEliminar()?.titulo }}". No vas a poder deshacerlo.</p>
+  @if (aEliminar(); as publicacion) {
+    <p>Esta publicación es de &#64;{{ publicacion.autor.nombreUsuario }}. La vas a eliminar como administrador.</p>
+  }
+  <div acciones>
+    <button type="button" class="btn btn-fantasma" [disabled]="eliminando()" (click)="cancelarEliminar()">
+      <span>Cancelar</span>
+    </button>
+    <button type="button" class="btn btn-peligro" [disabled]="eliminando()" (click)="confirmarEliminar()">
+      <span>{{ eliminando() ? 'Eliminando...' : 'Eliminar' }}</span>
+    </button>
+  </div>
+</app-modal>

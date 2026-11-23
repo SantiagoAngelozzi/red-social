@@ -28,4 +28,8 @@ export class UsuariosService {
   editarPerfil(datos: FormData): Observable<Usuario> {
     return this.http.patch<Usuario>(`${environment.apiUrl}/perfil`, datos);
   }
+
+  verPerfil(id: string): Observable<Usuario> {
+    return this.http.get<Usuario>(`${environment.apiUrl}/perfil/${id}`);
+  }
 }

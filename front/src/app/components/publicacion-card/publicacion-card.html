@@ -1,6 +1,6 @@
 <article class="card" [class.mia]="esMia()" [class.grande]="grande()">
   <header class="card-cabecera">
-    <div class="avatar">
+    <a class="avatar" [routerLink]="['/perfil', publicacion().autor._id]" [attr.aria-label]="'Ver perfil de ' + publicacion().autor.nombreUsuario">
       @if (publicacion().autor.imagenPerfil) {
         <img appImagenRespaldo [src]="publicacion().autor.imagenPerfil" [alt]="'Foto de ' + publicacion().autor.nombreUsuario" />
       } @else {
@@ -9,10 +9,10 @@
           <path d="M4 21c1.5-4.5 4.5-7 8-7s6.5 2.5 8 7" />
         </svg>
       }
-    </div>
+    </a>
     <div class="card-autor">
       <span class="card-usuario">
-        {{ publicacion().autor.nombreUsuario }}
+          <a class="card-perfil" [routerLink]="['/perfil', publicacion().autor._id]">{{ publicacion().autor.nombreUsuario }}</a>
         @if (esMia()) {
           <span class="etiqueta-vos">Vos</span>
         }

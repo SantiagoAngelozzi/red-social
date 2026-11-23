@@ -225,3 +225,12 @@
   object-fit: contain;
   background: var(--noche);
 }
+
+.card-perfil {
+  color: inherit;
+  text-decoration: none;
+}
+
+.card-perfil:hover {
+  text-decoration: underline;
+}

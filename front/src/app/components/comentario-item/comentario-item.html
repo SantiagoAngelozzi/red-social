@@ -12,7 +12,7 @@
 
   <div class="cuerpo">
     <header class="cabecera">
-      <span class="usuario">{{ comentario().autor.nombreUsuario }}</span>
+      <a class="usuario" [routerLink]="['/perfil', comentario().autor._id]">{{ comentario().autor.nombreUsuario }}</a>
       @if (esMio()) {
         <span class="etiqueta-vos">Vos</span>
       }

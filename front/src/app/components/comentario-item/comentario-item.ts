@@ -8,12 +8,13 @@ import { mensajeDeError } from '../../services/mensaje-error';
 import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo.pipe';
 import { ImagenRespaldoDirective } from '../../directivas/imagen-respaldo.directive';
 import { AutofocoDirective } from '../../directivas/autofoco.directive';
+import { RouterLink } from '@angular/router';
 
 const MAX_MENSAJE = 300;
 
 @Component({
   selector: 'app-comentario-item',
-  imports: [DatePipe, ReactiveFormsModule, TiempoRelativoPipe, ImagenRespaldoDirective, AutofocoDirective],
+  imports: [DatePipe, ReactiveFormsModule, TiempoRelativoPipe, ImagenRespaldoDirective, AutofocoDirective, RouterLink],
   templateUrl: './comentario-item.html',
   styleUrl: './comentario-item.scss',
 })

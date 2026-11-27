@@ -7,6 +7,7 @@ import type { UsuarioDocument } from './schemas/usuario.schema.js';
 import { FileService } from '../file/file.service.js';
 import { RegistroDto } from '../auth/dto/registro.dto.js';
 import { EditarPerfilDto } from './dto/editar-perfil.dto.js';
+import { ActividadService } from '../actividad/actividad.service.js';
 
 const EDAD_MINIMA = 13;
 const CARPETA_PERFILES = 'rocket-social/perfiles';
@@ -19,6 +20,7 @@ export class UsuariosService {
     @InjectModel(Usuario.name) private readonly usuarioModel: Model<Usuario>,
     private readonly passwordHasher: PasswordHasher,
     private readonly fileService: FileService,
+    private readonly actividadService: ActividadService,
   ) {}
 
   buscarPorCorreo(correo: string) {
@@ -37,10 +39,13 @@ export class UsuariosService {
     return this.usuarioModel.find().select('-password').sort({ createdAt: -1 });
   }
 
-  async verPerfil(id: string) {
+    async verPerfil(id: string, visitante: UsuarioDocument) {
     const usuario = await this.usuarioModel.findById(id).select('-password');
     if (!usuario || !usuario.activo) {
       throw new NotFoundException('El usuario no existe');
+    }
+    if (!visitante._id.equals(usuario._id)) {
+      await this.actividadService.registrar('visitaPerfil', visitante._id, usuario._id);
     }
     return usuario;
   }

@@ -6,6 +6,7 @@ import { Publicacion, PublicacionSchema } from './schemas/publicacion.schema.js'
 import { Comentario, ComentarioSchema } from '../comentarios/schemas/comentario.schema.js';
 import { UsuariosModule } from '../usuarios/usuarios.module.js';
 import { FileModule } from '../file/file.module.js';
+import { ActividadModule } from '../actividad/actividad.module.js';
 
 @Module({
   imports: [
@@ -15,6 +16,7 @@ import { FileModule } from '../file/file.module.js';
     ]),
     UsuariosModule,
     FileModule,
+    ActividadModule,
   ],
   controllers: [PublicacionesController],
   providers: [PublicacionesService],

@@ -13,9 +13,9 @@ import { UsuarioIdParamDto } from './dto/usuario-id-param.dto.js';
 export class PerfilController {
   constructor(private readonly usuariosService: UsuariosService) {}
 
-  @Get(':id')
-  ver(@Param() params: UsuarioIdParamDto) {
-    return this.usuariosService.verPerfil(params.id);
+   @Get(':id')
+   ver(@Param() params: UsuarioIdParamDto, @UsuarioActual() visitante: UsuarioDocument) {
+    return this.usuariosService.verPerfil(params.id, visitante);
   }
 
   @Patch()

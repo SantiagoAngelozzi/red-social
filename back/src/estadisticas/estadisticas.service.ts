@@ -5,6 +5,8 @@ import { Publicacion } from '../publicaciones/schemas/publicacion.schema.js';
 import { Comentario } from '../comentarios/schemas/comentario.schema.js';
 import { Usuario } from '../usuarios/schemas/usuario.schema.js';
 import { RangoFechasDto } from './dto/rango-fechas.dto.js';
+import { Actividad } from '../actividad/schemas/actividad.schema.js';
+import type { TipoActividad } from '../actividad/schemas/actividad.schema.js';
 
 const ZONA_HORARIA = '-03:00';
 const DIAS_POR_DEFECTO = 30;
@@ -24,6 +26,7 @@ export class EstadisticasService {
     @InjectModel(Publicacion.name) private readonly publicacionModel: Model<Publicacion>,
     @InjectModel(Comentario.name) private readonly comentarioModel: Model<Comentario>,
     @InjectModel(Usuario.name) private readonly usuarioModel: Model<Usuario>,
+    @InjectModel(Actividad.name) private readonly actividadModel: Model<Actividad>,
   ) {}
 
   async publicacionesPorUsuario(filtros: RangoFechasDto) {
@@ -93,6 +96,59 @@ export class EstadisticasService {
       { $match: { 'publicacion.activo': true } },
       { $project: { _id: 0, publicacionId: '$_id', titulo: '$publicacion.titulo', cantidad: 1 } },
       { $sort: { cantidad: -1, titulo: 1 } },
+    ]);
+
+    return this.respuesta(rango, datos);
+  }
+
+    ingresosPorUsuario(filtros: RangoFechasDto) {
+    return this.actividadPorUsuario('login', '$usuario', filtros);
+  }
+
+  visitasPorPerfil(filtros: RangoFechasDto) {
+    return this.actividadPorUsuario('visitaPerfil', '$destino', filtros);
+  }
+
+  async meGustaPorDia(filtros: RangoFechasDto) {
+    const rango = this.armarRango(filtros);
+
+    const porDia = await this.actividadModel.aggregate<{ _id: string; cantidad: number }>([
+      { $match: { tipo: 'meGusta', createdAt: { $gte: rango.inicio, $lt: rango.fin } } },
+      {
+        $group: {
+          _id: { $dateToString: { format: '%Y-%m-%d', date: '$createdAt', timezone: ZONA_HORARIA } },
+          cantidad: { $sum: 1 },
+        },
+      },
+    ]);
+
+    const cantidades = new Map(porDia.map((dia) => [dia._id, dia.cantidad]));
+    const datos = this.diasDelRango(rango).map((fecha) => ({ fecha, cantidad: cantidades.get(fecha) ?? 0 }));
+
+    return this.respuesta(rango, datos);
+  }
+
+  private async actividadPorUsuario(tipo: TipoActividad, campo: '$usuario' | '$destino', filtros: RangoFechasDto) {
+    const rango = this.armarRango(filtros);
+
+    const datos = await this.actividadModel.aggregate<{
+      usuarioId: Types.ObjectId;
+      nombreUsuario: string;
+      cantidad: number;
+    }>([
+      { $match: { tipo, createdAt: { $gte: rango.inicio, $lt: rango.fin } } },
+      { $group: { _id: campo, cantidad: { $sum: 1 } } },
+      {
+        $lookup: {
+          from: this.usuarioModel.collection.name,
+          localField: '_id',
+          foreignField: '_id',
+          as: 'usuario',
+        },
+      },
+      { $unwind: '$usuario' },
+      { $project: { _id: 0, usuarioId: '$_id', nombreUsuario: '$usuario.nombreUsuario', cantidad: 1 } },
+      { $sort: { cantidad: -1, nombreUsuario: 1 } },
     ]);
 
     return this.respuesta(rango, datos);

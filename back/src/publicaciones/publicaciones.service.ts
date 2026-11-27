@@ -8,6 +8,7 @@ import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { ListarPublicacionesDto } from './dto/listar-publicaciones.dto.js';
 import type { UsuarioDocument } from '../usuarios/schemas/usuario.schema.js';
 import { FileService } from '../file/file.service.js';
+import { ActividadService } from '../actividad/actividad.service.js';
 
 const CARPETA_PUBLICACIONES = 'rocket-social/publicaciones';
 const DATOS_AUTOR = 'nombre apellido nombreUsuario imagenPerfil';
@@ -18,6 +19,7 @@ export class PublicacionesService {
     @InjectModel(Publicacion.name) private readonly publicacionModel: Model<Publicacion>,
     @InjectModel(Comentario.name) private readonly comentarioModel: Model<Comentario>,
     private readonly fileService: FileService,
+    private readonly actividadService: ActividadService,
   ) {}
 
   async crear(datos: CrearPublicacionDto, autor: UsuarioDocument, imagen?: Express.Multer.File) {
@@ -95,6 +97,7 @@ export class PublicacionesService {
       await this.validarPublicacion(id);
       throw new ConflictException('Ya le diste me gusta a esta publicación');
     }
+    await this.actividadService.registrar('meGusta', usuario._id, publicacion._id);
     return publicacion;
   }
 

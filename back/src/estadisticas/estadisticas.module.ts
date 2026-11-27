@@ -6,6 +6,7 @@ import { Publicacion, PublicacionSchema } from '../publicaciones/schemas/publica
 import { Comentario, ComentarioSchema } from '../comentarios/schemas/comentario.schema.js';
 import { Usuario, UsuarioSchema } from '../usuarios/schemas/usuario.schema.js';
 import { UsuariosModule } from '../usuarios/usuarios.module.js';
+import { Actividad, ActividadSchema } from '../actividad/schemas/actividad.schema.js';
 
 @Module({
   imports: [
@@ -13,6 +14,7 @@ import { UsuariosModule } from '../usuarios/usuarios.module.js';
       { name: Publicacion.name, schema: PublicacionSchema },
       { name: Comentario.name, schema: ComentarioSchema },
       { name: Usuario.name, schema: UsuarioSchema },
+      { name: Actividad.name, schema: ActividadSchema },
     ]),
     UsuariosModule,
   ],

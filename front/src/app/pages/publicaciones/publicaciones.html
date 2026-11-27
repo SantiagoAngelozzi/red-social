@@ -60,21 +60,16 @@
       }
     </div>
 
-    @if (totalPaginas() > 1) {
-      <nav class="paginacion" aria-label="Páginas">
-        <button type="button" class="btn btn-fantasma btn-chico" [disabled]="pagina() === 1" (click)="irAPagina(pagina() - 1)">
-          <span>Anterior</span>
-        </button>
-        <span class="paginacion-texto">Página {{ pagina() }} de {{ totalPaginas() }}</span>
-        <button
-          type="button"
-          class="btn btn-fantasma btn-chico"
-          [disabled]="pagina() === totalPaginas()"
-          (click)="irAPagina(pagina() + 1)"
-        >
-          <span>Siguiente</span>
-        </button>
-      </nav>
+    @if (hayMas() && !cargandoMas() && !error()) {
+      <div class="centinela" appScrollInfinito (visible)="cargarMas()"></div>
+    }
+
+    @if (cargandoMas()) {
+      <p class="estado">Cargando más publicaciones...</p>
+    }
+
+    @if (!hayMas() && publicaciones().length > 0) {
+      <p class="fin-lista">Llegaste al final. No hay más publicaciones.</p>
     }
   }
 </div>

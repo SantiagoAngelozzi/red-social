@@ -3,16 +3,17 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { PublicacionCard } from '../../components/publicacion-card/publicacion-card';
 import { CrearPublicacion } from '../../components/crear-publicacion/crear-publicacion';
 import { Modal } from '../../shared/modal/modal';
+import { ScrollInfinitoDirective } from '../../directivas/scroll-infinito.directive';
 import { OrdenPublicaciones, Publicacion } from '../../models/publicacion';
 import { PublicacionesService } from '../../services/publicaciones.service';
 import { SesionService } from '../../services/sesion.service';
 import { mensajeDeError } from '../../services/mensaje-error';
 
-const POR_PAGINA = 10;
+const POR_TANDA = 10;
 
 @Component({
   selector: 'app-publicaciones',
-  imports: [PublicacionCard, CrearPublicacion, Modal],
+  imports: [PublicacionCard, CrearPublicacion, Modal, ScrollInfinitoDirective],
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.scss',
 })
@@ -23,8 +24,8 @@ export class Publicaciones implements OnInit, OnDestroy {
   publicaciones = signal<Publicacion[]>([]);
   total = signal(0);
   orden = signal<OrdenPublicaciones>('fecha');
-  pagina = signal(1);
   cargando = signal(false);
+  cargandoMas = signal(false);
   error = signal<string | null>(null);
   aviso = signal<string | null>(null);
   procesando = signal<string | null>(null);
@@ -32,7 +33,7 @@ export class Publicaciones implements OnInit, OnDestroy {
   aEliminar = signal<Publicacion | null>(null);
   eliminando = signal(false);
 
-  totalPaginas = computed(() => Math.max(1, Math.ceil(this.total() / POR_PAGINA)));
+  hayMas = computed(() => this.publicaciones().length < this.total());
   esAdmin = computed(() => this.sesion.usuario()?.perfil === 'administrador');
 
   private temporizadorAviso?: ReturnType<typeof setTimeout>;
@@ -48,29 +49,15 @@ export class Publicaciones implements OnInit, OnDestroy {
   cambiarOrden(orden: OrdenPublicaciones): void {
     if (orden === this.orden()) return;
     this.orden.set(orden);
-    this.pagina.set(1);
     this.cargar();
-  }
-
-  irAPagina(pagina: number): void {
-    if (pagina < 1 || pagina > this.totalPaginas() || pagina === this.pagina()) return;
-    this.pagina.set(pagina);
-    this.cargar();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   cargar(): void {
     this.cargando.set(true);
     this.error.set(null);
 
-    const offset = (this.pagina() - 1) * POR_PAGINA;
-    this.publicacionesService.listar({ orden: this.orden(), offset, limit: POR_PAGINA }).subscribe({
+    this.publicacionesService.listar({ orden: this.orden(), offset: 0, limit: POR_TANDA }).subscribe({
       next: (respuesta) => {
-        if (respuesta.publicaciones.length === 0 && this.pagina() > 1) {
-          this.pagina.update((p) => p - 1);
-          this.cargar();
-          return;
-        }
         this.publicaciones.set(respuesta.publicaciones);
         this.total.set(respuesta.total);
         this.cargando.set(false);
@@ -82,9 +69,30 @@ export class Publicaciones implements OnInit, OnDestroy {
     });
   }
 
+  cargarMas(): void {
+    if (this.cargando() || this.cargandoMas() || !this.hayMas()) return;
+
+    this.cargandoMas.set(true);
+    const offset = this.publicaciones().length;
+
+    this.publicacionesService.listar({ orden: this.orden(), offset, limit: POR_TANDA }).subscribe({
+      next: (respuesta) => {
+        this.publicaciones.update((lista) => {
+          const ids = new Set(lista.map((p) => p._id));
+          return [...lista, ...respuesta.publicaciones.filter((p) => !ids.has(p._id))];
+        });
+        this.total.set(respuesta.total);
+        this.cargandoMas.set(false);
+      },
+      error: (error: HttpErrorResponse) => {
+        this.error.set(mensajeDeError(error));
+        this.cargandoMas.set(false);
+      },
+    });
+  }
+
   alPublicar(): void {
     this.orden.set('fecha');
-    this.pagina.set(1);
     this.cargar();
     this.mostrarAviso('Publicación creada.');
   }
@@ -128,15 +136,15 @@ export class Publicaciones implements OnInit, OnDestroy {
 
   confirmarEliminar(): void {
     const publicacion = this.aEliminar();
-    const usuario = this.sesion.usuario();
-    if (!publicacion || !usuario) return;
+    if (!publicacion) return;
 
     this.eliminando.set(true);
     this.publicacionesService.eliminar(publicacion._id).subscribe({
       next: () => {
         this.eliminando.set(false);
         this.aEliminar.set(null);
-        this.cargar();
+        this.publicaciones.update((lista) => lista.filter((p) => p._id !== publicacion._id));
+        this.total.update((total) => total - 1);
         this.mostrarAviso('Publicación eliminada.');
       },
       error: (error: HttpErrorResponse) => {

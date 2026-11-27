@@ -75,17 +75,14 @@
   color: var(--texto-suave);
 }
 
-.paginacion {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-top: 0.5rem;
+.centinela {
+  height: 1px;
 }
 
-.paginacion-texto {
-  color: var(--texto-suave);
-  font-weight: 600;
+.fin-lista {
+  padding: 1rem 0;
+  text-align: center;
+  opacity: 0.7;
 }
 
 :host::before {

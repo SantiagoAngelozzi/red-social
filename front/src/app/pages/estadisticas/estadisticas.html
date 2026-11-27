@@ -45,6 +45,18 @@
         <span class="dato-texto">publicaciones</span>
       </div>
       <div class="dato">
+        <span class="dato-numero">{{ totalIngresos() }}</span>
+        <span class="dato-texto">ingresos</span>
+      </div>
+      <div class="dato">
+        <span class="dato-numero">{{ totalVisitas() }}</span>
+        <span class="dato-texto">visitas a perfiles</span>
+      </div>
+      <div class="dato">
+        <span class="dato-numero">{{ totalMeGusta() }}</span>
+        <span class="dato-texto">me gusta</span>
+      </div>
+      <div class="dato">
         <span class="dato-numero">{{ totalComentarios() }}</span>
         <span class="dato-texto">comentarios</span>
       </div>
@@ -86,6 +98,43 @@
           <p class="vacio">Ninguna publicación recibió comentarios en este lapso.</p>
         }
       </section>
+      
+      <section class="tarjeta ancha">
+        <h2 class="tarjeta-titulo">Me gusta por día</h2>
+        <p class="tarjeta-bajada">Cuántos me gusta se dieron cada día del lapso.</p>
+        @if (totalMeGusta() > 0) {
+          <div class="lienzo">
+            <app-grafico [tipo]="'line'" [etiquetas]="lineasMeGusta().etiquetas" [valores]="lineasMeGusta().valores" nombreSerie="Me gusta" />
+          </div>
+        } @else {
+          <p class="vacio">No se dieron me gusta en este lapso.</p>
+        }
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="tarjeta-titulo">Ingresos por usuario</h2>
+        <p class="tarjeta-bajada">Cuántas veces inició sesión cada usuario.</p>
+        @if (totalIngresos() > 0) {
+          <div class="lienzo">
+            <app-grafico [tipo]="'bar'" [etiquetas]="barrasIngresos().etiquetas" [valores]="barrasIngresos().valores" nombreSerie="Ingresos" />
+          </div>
+        } @else {
+          <p class="vacio">Nadie inició sesión en este lapso.</p>
+        }
+      </section>
+
+      <section class="tarjeta">
+        <h2 class="tarjeta-titulo">Visitas por perfil</h2>
+        <p class="tarjeta-bajada">Los perfiles más visitados por otros usuarios.</p>
+        @if (totalVisitas() > 0) {
+          <div class="lienzo">
+            <app-grafico [tipo]="'pie'" [etiquetas]="tortaVisitas().etiquetas" [valores]="tortaVisitas().valores" nombreSerie="Visitas" />
+          </div>
+        } @else {
+          <p class="vacio">No hubo visitas a perfiles en este lapso.</p>
+        }
+      </section>
+
     </div>
   }
 </div>

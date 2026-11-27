@@ -10,6 +10,8 @@ import {
   ComentariosPorPublicacion,
   PublicacionesPorUsuario,
   RangoFechas,
+  CantidadPorUsuario,
+  CantidadPorDia
 } from '../../models/estadistica';
 
 const PORCIONES_TORTA = 5;
@@ -62,6 +64,12 @@ export class Estadisticas implements OnInit {
   porPublicacion = signal<ComentariosPorPublicacion[]>([]);
   totalPublicaciones = signal(0);
   totalComentarios = signal(0);
+  ingresos = signal<CantidadPorUsuario[]>([]);
+  visitas = signal<CantidadPorUsuario[]>([]);
+  meGustaPorDia = signal<CantidadPorDia[]>([]);
+  totalIngresos = signal(0);
+  totalVisitas = signal(0);
+  totalMeGusta = signal(0);
 
   barras = computed(() => ({
     etiquetas: this.porUsuario().map((dato) => `@${dato.nombreUsuario}`),
@@ -83,6 +91,31 @@ export class Estadisticas implements OnInit {
     const valores = principales.map((dato) => dato.cantidad);
     if (resto > 0) {
       etiquetas.push('Otras');
+      valores.push(resto);
+    }
+    return { etiquetas, valores };
+  });
+
+    barrasIngresos = computed(() => ({
+    etiquetas: this.ingresos().map((dato) => `@${dato.nombreUsuario}`),
+    valores: this.ingresos().map((dato) => dato.cantidad),
+  }));
+
+  lineasMeGusta = computed(() => ({
+    etiquetas: this.meGustaPorDia().map((dato) => `${dato.fecha.slice(8, 10)}/${dato.fecha.slice(5, 7)}`),
+    valores: this.meGustaPorDia().map((dato) => dato.cantidad),
+  }));
+
+  tortaVisitas = computed(() => {
+    const principales = this.visitas().slice(0, PORCIONES_TORTA);
+    const resto = this.visitas()
+      .slice(PORCIONES_TORTA)
+      .reduce((suma, dato) => suma + dato.cantidad, 0);
+
+    const etiquetas = principales.map((dato) => `@${dato.nombreUsuario}`);
+    const valores = principales.map((dato) => dato.cantidad);
+    if (resto > 0) {
+      etiquetas.push('Otros');
       valores.push(resto);
     }
     return { etiquetas, valores };
@@ -111,13 +144,22 @@ export class Estadisticas implements OnInit {
       porUsuario: this.estadisticasService.publicacionesPorUsuario(rango),
       porDia: this.estadisticasService.comentariosPorDia(rango),
       porPublicacion: this.estadisticasService.comentariosPorPublicacion(rango),
+      ingresos: this.estadisticasService.ingresosPorUsuario(rango),
+      visitas: this.estadisticasService.visitasPorPerfil(rango),
+      meGusta: this.estadisticasService.meGustaPorDia(rango),
     }).subscribe({
-      next: ({ porUsuario, porDia, porPublicacion }) => {
+      next: ({ porUsuario, porDia, porPublicacion, ingresos, visitas, meGusta }) => {
         this.porUsuario.set(porUsuario.datos);
         this.porDia.set(porDia.datos);
         this.porPublicacion.set(porPublicacion.datos);
         this.totalPublicaciones.set(porUsuario.total);
         this.totalComentarios.set(porDia.total);
+        this.ingresos.set(ingresos.datos);
+        this.visitas.set(visitas.datos);
+        this.meGustaPorDia.set(meGusta.datos);
+        this.totalIngresos.set(ingresos.total);
+        this.totalVisitas.set(visitas.total);
+        this.totalMeGusta.set(meGusta.total);
         this.rango.set({ desde: porDia.desde, hasta: porDia.hasta });
         this.cargando.set(false);
       },

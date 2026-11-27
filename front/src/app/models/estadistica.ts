@@ -26,3 +26,14 @@ export interface ComentariosPorPublicacion {
   titulo: string;
   cantidad: number;
 }
+
+export interface CantidadPorUsuario {
+  usuarioId: string;
+  nombreUsuario: string;
+  cantidad: number;
+}
+
+export interface CantidadPorDia {
+  fecha: string;
+  cantidad: number;
+}

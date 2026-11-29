@@ -14,10 +14,16 @@ export class Modal {
   abierto = input(false);
   titulo = input('');
   tipo = input<TipoModal>('info');
+  cerrarConFondo = input(true);
   cerrar = output<void>();
 
   alApretarEscape(): void {
     if (this.abierto()) {
+      this.cerrar.emit();
+    }
+  }
+    alTocarFondo(): void {
+    if (this.cerrarConFondo()) {
       this.cerrar.emit();
     }
   }

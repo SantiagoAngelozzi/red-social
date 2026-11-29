@@ -2,6 +2,7 @@
   [abierto]="sesion.avisoVencimiento()"
   titulo="Tu sesión está por vencer"
   [tipo]="'info'"
+  [cerrarConFondo]="false"
   (cerrar)="sesion.descartarAviso()"
 >
   <p>Te quedan 5 minutos. ¿Querés extender la sesión?</p>

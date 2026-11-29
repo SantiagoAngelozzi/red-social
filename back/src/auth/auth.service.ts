@@ -6,6 +6,7 @@ import type { UsuarioDocument } from '../usuarios/schemas/usuario.schema.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 import type { PayloadToken } from './payload-token.js';
+import { ActividadService } from '../actividad/actividad.service.js';
 
 @Injectable()
 export class AuthService {
@@ -13,6 +14,7 @@ export class AuthService {
     private readonly usuariosService: UsuariosService,
     private readonly passwordHasher: PasswordHasher,
     private readonly jwtService: JwtService,
+    private readonly actividadService: ActividadService,
   ) {}
 
   async registrar(datos: RegistroDto, imagen?: Express.Multer.File) {
@@ -34,6 +36,7 @@ export class AuthService {
       throw new UnauthorizedException('Tu usuario está deshabilitado. Contactá a un administrador.');
     }
 
+    await this.actividadService.registrar('login', usuario._id);
     return this.respuestaConToken(usuario);
   }
 
